@@ -59,6 +59,12 @@ function storeSelect(selectedId) {
 function cleanDue(v) {
   return typeof v === 'string' && /^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2})?$/.test(v) ? v.slice(0, 10) : '';
 }
+// 今日の日付（端末のローカル時間）を "YYYY-MM-DD" で返す。これより前の日付は選べない。
+function todayStr() {
+  const d = new Date();
+  const p = n => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+}
 function formatDue(v) {
   return v.replaceAll('-', '/');   // 例: 2026/12/28
 }
@@ -73,7 +79,9 @@ function byDue(a, b) {
 function addItem(name, storeId, due = '') {
   name = name.trim();
   if (!name || state.items.length >= MAX_ITEMS) return;
-  state.items.push({ id: uid(), name: name.slice(0, 50), storeId, due: cleanDue(due) });
+  due = cleanDue(due);
+  if (due && due < todayStr()) return;   // 過去の日付は登録しない（入力欄でも選べない）
+  state.items.push({ id: uid(), name: name.slice(0, 50), storeId, due });
   save(); render();
 }
 function removeItem(id) {
@@ -84,9 +92,11 @@ function updateItem(id, name, storeId, due) {
   name = name.trim();
   const it = state.items.find(i => i.id === id);
   if (!it || !name) return;
+  due = cleanDue(due);
+  if (due && due < todayStr() && due !== it.due) return;   // 過去の日付への変更は不可（すでに登録済みの日付はそのまま保存できる）
   it.name = name.slice(0, 50);
   it.storeId = storeId;
-  it.due = cleanDue(due);
+  it.due = due;
   editingItem = null;
   save(); render();
 }
@@ -126,6 +136,7 @@ function renderItemRow(it) {
     const nameIn = el('input', { type: 'text', maxLength: 50, value: it.name, ariaLabel: '商品名' });
     const sel = storeSelect(it.storeId);
     const dueIn = el('input', { type: 'date', value: it.due || '', ariaLabel: '購入期限' });
+    dueIn.min = it.due && it.due < todayStr() ? it.due : todayStr();
     li.append(
       el('div', { class: 'edit-fields' }, nameIn, sel, dueIn),
       el('button', { class: 'small primary', textContent: '保存', onclick: () => updateItem(it.id, nameIn.value, sel.value, dueIn.value) }),
@@ -196,6 +207,7 @@ function renderFormSelect() {
 }
 
 function render() {
+  document.getElementById('item-due').min = todayStr();   // 過去の日付は選べない
   renderFormSelect();
   renderList();
   renderStores();
