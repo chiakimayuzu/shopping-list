@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+<title>かいものリスト</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <h1>🛒 かいものリスト</h1>
+  <p class="lead">「どこで」「何を」買うかをまとめて管理。買ったらチェックでリストから消えます。</p>
+
+  <section class="card" aria-labelledby="add-title">
+    <h2 id="add-title">商品を登録</h2>
+    <form id="item-form" autocomplete="off">
+      <label>商品名
+        <input id="item-name" type="text" maxlength="50" placeholder="例：牛乳" required>
+      </label>
+      <label>購入場所
+        <select id="item-store"></select>
+      </label>
+      <button type="submit" class="primary">追加</button>
+    </form>
+  </section>
+
+  <section class="card" aria-labelledby="list-title">
+    <h2 id="list-title">買うもの</h2>
+    <div id="list"></div>
+    <p id="empty" class="muted" hidden>登録された商品はありません。</p>
+  </section>
+
+  <section class="card" aria-labelledby="store-title">
+    <h2 id="store-title">購入場所の管理</h2>
+    <form id="store-form" autocomplete="off">
+      <input id="store-name" type="text" maxlength="30" placeholder="例：スーパー、ドラッグストア" aria-label="購入場所名" required>
+      <button type="submit">登録</button>
+    </form>
+    <ul id="stores" class="stores"></ul>
+  </section>
+
+  <p class="note">データはこの端末のブラウザ内にのみ保存されます。</p>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
