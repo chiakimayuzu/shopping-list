@@ -1,10 +1,11 @@
 'use strict';
-// 依存ライブラリなしの静的ファイルサーバー（Node.js 20 以上）。 npm start で起動。
+// ローカル確認用の静的ファイルサーバー（Node.js 20 以上）。 npm start で起動。
+// ※ Vercel では使われません（public/ が静的配信されます）。
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const ROOT = __dirname;
+const ROOT = path.join(__dirname, '..', 'public');
 const PORT = Number(process.env.PORT) || 3000;
 const FILES = {
   '/': ['index.html', 'text/html; charset=utf-8'],

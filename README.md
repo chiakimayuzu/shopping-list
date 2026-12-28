@@ -21,3 +21,8 @@ npm start    # http://localhost:3000
 - データは各自のブラウザの localStorage のみに保存。サーバーやAPIキーは不使用。他人が URL を知っていてもデータは見えず、消せません。
 - 入力値は `textContent` / `value` でのみ画面へ反映（`innerHTML` 不使用）＋ CSP でインラインスクリプトを禁止。
 - サンプルデータはすべて架空のものです。
+
+## ファイル構成
+- `public/` … 画面本体（index.html / app.js / style.css）。Vercel ではここが静的配信されます
+- `scripts/dev-server.js` … ローカル確認用サーバー
+- `vercel.json` … 配信ディレクトリを `public` に指定
