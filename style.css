@@ -27,4 +27,8 @@ ul { list-style: none; margin: 0; padding: 0; }
 .stores li { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 4px; border-bottom: 1px solid #eee; word-break: break-all; }
 .stores .actions { display: flex; gap: 6px; flex: none; }
 .stores input { flex: 1; font: inherit; padding: 6px 8px; border: 1px solid #c9c9c9; border-radius: 8px; min-width: 0; }
+dialog { border: none; border-radius: 12px; padding: 20px; width: min(92vw, 380px); box-shadow: 0 4px 24px rgba(0,0,0,.25); }
+dialog::backdrop { background: rgba(0,0,0,.4); }
+dialog form { flex-direction: column; align-items: stretch; }
+.modal-actions { display: flex; justify-content: flex-end; gap: 8px; }
 .note { text-align: center; margin-top: 24px; }
