@@ -14,8 +14,9 @@
 
   <section class="card" aria-labelledby="add-title">
     <h2 id="add-title">商品を登録</h2>
+    <p class="req-note"><span class="req">＊</span>は必須項目です</p>
     <form id="item-form" autocomplete="off">
-      <label>商品名
+      <label><span>商品名<span class="req">＊</span></span>
         <input id="item-name" type="text" maxlength="50" placeholder="例：牛乳" required>
       </label>
       <div class="store-row">
@@ -24,7 +25,7 @@
         </label>
         <button type="button" id="open-modal">購入場所追加</button>
       </div>
-      <label>購入期限（任意）
+      <label>購入期限
         <input id="item-due" type="date">
       </label>
       <button type="submit" class="primary submit-wide">買い物リストへ登録</button>
