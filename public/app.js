@@ -141,10 +141,7 @@ function renderItemRow(it) {
   li.append(
     cb,
     el('span', { class: 'name', textContent: it.name }),
-    // 期限ありのときだけ「購入期限」の項目名＋日付を表示（期限なしは空白）
-    ...(it.due ? [el('span', { class: 'due-wrap' },
-      el('span', { class: 'due-label', textContent: '購入期限' }),
-      el('span', { class: 'due', textContent: formatDue(it.due) }))] : []),
+    ...(it.due ? [el('span', { class: 'due', textContent: formatDue(it.due) })] : []),   // 期限なしは空白
     el('button', { class: 'small', textContent: '編集', onclick: () => { editingItem = it.id; render(); } }),
     el('button', { class: 'small danger', textContent: '削除', onclick: () => removeItem(it.id) })
   );
@@ -155,6 +152,7 @@ function renderList() {
   const list = document.getElementById('list');
   list.replaceChildren();
   document.getElementById('empty').hidden = state.items.length > 0;
+  document.getElementById('due-note').hidden = !state.items.some(i => i.due);   // 期限のある商品があるときだけ
   const groups = [...state.stores.map(s => s.id), UNSET];
   for (const gid of groups) {
     const items = state.items
