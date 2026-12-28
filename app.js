@@ -12,7 +12,7 @@ let editingItem = null;    // 編集中の商品 id
 let editingStore = null;   // 編集中の購入場所 id
 
 function load() {
-  const fallback = { stores: [], items: [] };
+  const fallback = { stores: [{ id: uid(), name: 'スーパー' }, { id: uid(), name: 'ドラッグストア' }], items: [] };
   try {
     const raw = JSON.parse(localStorage.getItem(KEY));
     if (!raw || !Array.isArray(raw.stores) || !Array.isArray(raw.items)) return fallback;
@@ -199,10 +199,6 @@ document.getElementById('item-form').addEventListener('submit', e => {
   addItem(name.value, document.getElementById('item-store').value);
   name.value = '';
   name.focus();
-});
-document.getElementById('open-modal').addEventListener('click', () => {
-  pendingItemName = null;
-  openModal(false);
 });
 document.getElementById('modal-cancel').addEventListener('click', () => modal.close());
 modal.addEventListener('close', () => { pendingItemName = null; });
