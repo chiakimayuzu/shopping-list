@@ -200,6 +200,10 @@ document.getElementById('item-form').addEventListener('submit', e => {
   name.value = '';
   name.focus();
 });
+document.getElementById('open-modal').addEventListener('click', () => {
+  pendingItemName = null;   // 場所だけ登録（商品は追加しない）
+  openModal(false);
+});
 document.getElementById('modal-cancel').addEventListener('click', () => modal.close());
 modal.addEventListener('close', () => { pendingItemName = null; });
 document.getElementById('modal-form').addEventListener('submit', e => {

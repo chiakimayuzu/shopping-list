@@ -18,10 +18,13 @@
       <label>商品名
         <input id="item-name" type="text" maxlength="50" placeholder="例：牛乳" required>
       </label>
-      <label>購入場所
-        <select id="item-store"></select>
-      </label>
-      <button type="submit" class="primary">追加</button>
+      <div class="store-row">
+        <label>購入場所
+          <select id="item-store"></select>
+        </label>
+        <button type="button" id="open-modal">購入場所追加</button>
+      </div>
+      <button type="submit" class="primary submit-wide">買い物リストへ登録</button>
     </form>
   </section>
 
