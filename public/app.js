@@ -54,12 +54,13 @@ function storeSelect(selectedId) {
 }
 
 // ---------- 商品 ----------
-// 購入期限は "YYYY-MM-DDTHH:mm" 形式のみ受け付ける。未入力・不正な値は '' （期限なし）。
+// 購入期限は "YYYY-MM-DD" 形式のみ受け付ける。未入力・不正な値は '' （期限なし）。
+// （以前保存した "YYYY-MM-DDTHH:mm" は日付部分だけ使う）
 function cleanDue(v) {
-  return typeof v === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(v) ? v : '';
+  return typeof v === 'string' && /^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2})?$/.test(v) ? v.slice(0, 10) : '';
 }
 function formatDue(v) {
-  return v.replace('T', ' ').replaceAll('-', '/');   // 例: 2026/12/28 18:00
+  return v.replaceAll('-', '/');   // 例: 2026/12/28
 }
 // 期限が早い順。期限なしは同じ購入場所の中で最後（登録順を維持）。
 function byDue(a, b) {
@@ -124,7 +125,7 @@ function renderItemRow(it) {
   if (editingItem === it.id) {
     const nameIn = el('input', { type: 'text', maxLength: 50, value: it.name, ariaLabel: '商品名' });
     const sel = storeSelect(it.storeId);
-    const dueIn = el('input', { type: 'datetime-local', value: it.due || '', ariaLabel: '購入期限（任意）' });
+    const dueIn = el('input', { type: 'date', value: it.due || '', ariaLabel: '購入期限（任意）' });
     li.append(
       el('div', { class: 'edit-fields' }, nameIn, sel, dueIn),
       el('button', { class: 'small primary', textContent: '保存', onclick: () => updateItem(it.id, nameIn.value, sel.value, dueIn.value) }),
