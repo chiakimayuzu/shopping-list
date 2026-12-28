@@ -21,6 +21,7 @@
       <label>購入場所
         <select id="item-store"></select>
       </label>
+      <button type="button" id="open-modal">＋ 場所を登録</button>
       <button type="submit" class="primary">追加</button>
     </form>
   </section>
@@ -39,6 +40,18 @@
     </form>
     <ul id="stores" class="stores"></ul>
   </section>
+
+  <dialog id="store-modal" aria-labelledby="modal-title">
+    <form id="modal-form" autocomplete="off">
+      <h2 id="modal-title">購入場所を登録</h2>
+      <p id="modal-msg" class="muted" hidden>購入場所がまだ登録されていません。先に登録してください。</p>
+      <input id="modal-store-name" type="text" maxlength="30" placeholder="例：スーパー" aria-label="購入場所名" required>
+      <div class="modal-actions">
+        <button type="button" id="modal-cancel">キャンセル</button>
+        <button type="submit" class="primary">登録</button>
+      </div>
+    </form>
+  </dialog>
 
   <p class="note">データはこの端末のブラウザ内にのみ保存されます。</p>
 </main>

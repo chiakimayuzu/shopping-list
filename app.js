@@ -12,7 +12,7 @@ let editingItem = null;    // 編集中の商品 id
 let editingStore = null;   // 編集中の購入場所 id
 
 function load() {
-  const fallback = { stores: [{ id: uid(), name: 'スーパー' }, { id: uid(), name: 'ドラッグストア' }], items: [] };
+  const fallback = { stores: [], items: [] };
   try {
     const raw = JSON.parse(localStorage.getItem(KEY));
     if (!raw || !Array.isArray(raw.stores) || !Array.isArray(raw.items)) return fallback;
@@ -73,12 +73,17 @@ function updateItem(id, name, storeId) {
 }
 
 // ---------- 購入場所 ----------
+// 追加した（または既に同名で存在する）購入場所の id を返す。失敗時は null。
 function addStore(name) {
   name = name.trim().slice(0, 30);
-  if (!name || state.stores.length >= MAX_STORES) return;
-  if (state.stores.some(s => s.name === name)) return;
-  state.stores.push({ id: uid(), name });
+  if (!name) return null;
+  const exist = state.stores.find(s => s.name === name);
+  if (exist) return exist.id;
+  if (state.stores.length >= MAX_STORES) return null;
+  const id = uid();
+  state.stores.push({ id, name });
   save(); render();
+  return id;
 }
 function renameStore(id, name) {
   name = name.trim().slice(0, 30);
@@ -170,12 +175,48 @@ function render() {
   renderStores();
 }
 
+const modal = document.getElementById('store-modal');
+const modalInput = document.getElementById('modal-store-name');
+const modalMsg = document.getElementById('modal-msg');
+let pendingItemName = null;   // 場所未登録で追加しようとした商品名
+
+function openModal(withMessage) {
+  modalMsg.hidden = !withMessage;
+  modalInput.value = '';
+  modal.showModal();
+  modalInput.focus();
+}
+
 document.getElementById('item-form').addEventListener('submit', e => {
   e.preventDefault();
   const name = document.getElementById('item-name');
+  if (!name.value.trim()) return;
+  if (state.stores.length === 0) {       // 購入場所が未登録 → モーダルで登録
+    pendingItemName = name.value;
+    openModal(true);
+    return;
+  }
   addItem(name.value, document.getElementById('item-store').value);
   name.value = '';
   name.focus();
+});
+document.getElementById('open-modal').addEventListener('click', () => {
+  pendingItemName = null;
+  openModal(false);
+});
+document.getElementById('modal-cancel').addEventListener('click', () => modal.close());
+modal.addEventListener('close', () => { pendingItemName = null; });
+document.getElementById('modal-form').addEventListener('submit', e => {
+  e.preventDefault();
+  const id = addStore(modalInput.value);
+  if (!id) return;
+  document.getElementById('item-store').value = id;
+  if (pendingItemName !== null) {        // 待たせていた商品をそのまま登録
+    addItem(pendingItemName, id);
+    document.getElementById('item-name').value = '';
+    pendingItemName = null;
+  }
+  modal.close();
 });
 document.getElementById('store-form').addEventListener('submit', e => {
   e.preventDefault();
