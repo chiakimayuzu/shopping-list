@@ -125,7 +125,7 @@ function renderItemRow(it) {
   if (editingItem === it.id) {
     const nameIn = el('input', { type: 'text', maxLength: 50, value: it.name, ariaLabel: '商品名' });
     const sel = storeSelect(it.storeId);
-    const dueIn = el('input', { type: 'date', value: it.due || '', ariaLabel: '購入期限' });
+    const dueIn = el('input', { type: 'date', value: it.due || '', ariaLabel: '購入期限（任意）' });
     li.append(
       el('div', { class: 'edit-fields' }, nameIn, sel, dueIn),
       el('button', { class: 'small primary', textContent: '保存', onclick: () => updateItem(it.id, nameIn.value, sel.value, dueIn.value) }),
@@ -141,10 +141,7 @@ function renderItemRow(it) {
   li.append(
     cb,
     el('span', { class: 'name', textContent: it.name }),
-    // 期限ありのときだけ「購入期限」の項目名＋日付を表示（期限なしは空白）
-    ...(it.due ? [el('span', { class: 'due-wrap' },
-      el('span', { class: 'due-label', textContent: '購入期限' }),
-      el('span', { class: 'due', textContent: formatDue(it.due) }))] : []),
+    ...(it.due ? [el('span', { class: 'due', textContent: formatDue(it.due) })] : []),   // 期限なしは空白
     el('button', { class: 'small', textContent: '編集', onclick: () => { editingItem = it.id; render(); } }),
     el('button', { class: 'small danger', textContent: '削除', onclick: () => removeItem(it.id) })
   );
