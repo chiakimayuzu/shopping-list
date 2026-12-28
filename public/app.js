@@ -141,10 +141,7 @@ function renderItemRow(it) {
   li.append(
     cb,
     el('span', { class: 'name', textContent: it.name }),
-    // 期限ありのときだけ「購入期限」の項目名＋日付を表示（期限なしは空白）
-    ...(it.due ? [el('span', { class: 'due-wrap' },
-      el('span', { class: 'due-label', textContent: '購入期限' }),
-      el('span', { class: 'due', textContent: formatDue(it.due) }))] : []),
+    ...(it.due ? [el('span', { class: 'due', textContent: formatDue(it.due) })] : []),   // 期限なしは空白
     el('button', { class: 'small', textContent: '編集', onclick: () => { editingItem = it.id; render(); } }),
     el('button', { class: 'small danger', textContent: '削除', onclick: () => removeItem(it.id) })
   );
@@ -161,7 +158,10 @@ function renderList() {
       .filter(i => (gid === UNSET ? !state.stores.some(s => s.id === i.storeId) : i.storeId === gid))
       .sort(byDue);   // 同じ購入場所の中で期限が早い順（Array.sort は安定ソート）
     if (!items.length) continue;
-    list.append(el('h3', { textContent: gid === UNSET ? UNSET_LABEL : storeName(gid) }));
+    // 購入場所の見出しの、日付の列の上に「購入期限」の項目名を表示（その場所に期限つきの商品があるときだけ）
+    list.append(el('h3', {},
+      el('span', { textContent: gid === UNSET ? UNSET_LABEL : storeName(gid) }),
+      ...(items.some(i => i.due) ? [el('span', { class: 'due-head', textContent: '購入期限' })] : [])));
     const ul = el('ul');
     for (const it of items) ul.append(renderItemRow(it));
     list.append(ul);
