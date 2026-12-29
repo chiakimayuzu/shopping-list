@@ -4,6 +4,7 @@
 const KEY = 'shopping-list-v1';
 const MAX_ITEMS = 200;
 const MAX_STORES = 30;
+const MAX_MEMO = 100;
 const UNSET = '';          // 購入場所が未設定のときの storeId
 const UNSET_LABEL = '（場所未設定）';
 
@@ -19,7 +20,7 @@ function load() {
     const stores = raw.stores.filter(s => s && typeof s.id === 'string' && typeof s.name === 'string');
     const items = raw.items
       .filter(i => i && typeof i.id === 'string' && typeof i.name === 'string' && typeof i.storeId === 'string')
-      .map(i => ({ ...i, due: cleanDue(i.due) }));
+      .map(({ memo, ...i }) => withMemo({ ...i, due: cleanDue(i.due) }, memo));
     return { stores, items };
   } catch (e) {
     return fallback;
@@ -68,6 +69,13 @@ function todayStr() {
 function formatDue(v) {
   return v.replaceAll('-', '/');   // 例: 2026/12/28
 }
+// メモは任意。空欄なら項目そのものを持たない。
+function withMemo(it, memo) {
+  const text = typeof memo === 'string' ? memo.trim().slice(0, 100) : '';
+  if (text) it.memo = text;
+  else delete it.memo;
+  return it;
+}
 // 期限が早い順。期限なしは同じ購入場所の中で最後（登録順を維持）。
 function byDue(a, b) {
   if (a.due && b.due) return a.due < b.due ? -1 : a.due > b.due ? 1 : 0;
@@ -76,19 +84,19 @@ function byDue(a, b) {
   return 0;
 }
 
-function addItem(name, storeId, due = '') {
+function addItem(name, storeId, due = '', memo = '') {
   name = name.trim();
   if (!name || state.items.length >= MAX_ITEMS) return;
   due = cleanDue(due);
   if (due && due < todayStr()) return;   // 過去の日付は登録しない（入力欄でも選べない）
-  state.items.push({ id: uid(), name: name.slice(0, 50), storeId, due });
+  state.items.push(withMemo({ id: uid(), name: name.slice(0, 50), storeId, due }, memo));
   save(); render();
 }
 function removeItem(id) {
   state.items = state.items.filter(i => i.id !== id);
   save(); render();
 }
-function updateItem(id, name, storeId, due) {
+function updateItem(id, name, storeId, due, memo) {
   name = name.trim();
   const it = state.items.find(i => i.id === id);
   if (!it || !name) return;
@@ -97,6 +105,7 @@ function updateItem(id, name, storeId, due) {
   it.name = name.slice(0, 50);
   it.storeId = storeId;
   it.due = due;
+  if (memo !== undefined) withMemo(it, memo);
   editingItem = null;
   save(); render();
 }
@@ -137,9 +146,10 @@ function renderItemRow(it) {
     const sel = storeSelect(it.storeId);
     const dueIn = el('input', { type: 'date', value: it.due || '', ariaLabel: '購入期限' });
     dueIn.min = it.due && it.due < todayStr() ? it.due : todayStr();
+    const memoIn = el('input', { type: 'text', maxLength: MAX_MEMO, value: it.memo || '', placeholder: 'メモ', ariaLabel: 'メモ' });
     li.append(
-      el('div', { class: 'edit-fields' }, nameIn, sel, dueIn),
-      el('button', { class: 'small primary', textContent: '保存', onclick: () => updateItem(it.id, nameIn.value, sel.value, dueIn.value) }),
+      el('div', { class: 'edit-fields' }, nameIn, sel, dueIn, memoIn),
+      el('button', { class: 'small primary', textContent: '保存', onclick: () => updateItem(it.id, nameIn.value, sel.value, dueIn.value, memoIn.value) }),
       el('button', { class: 'small', textContent: '取消', onclick: () => { editingItem = null; render(); } })
     );
     return li;
@@ -151,7 +161,8 @@ function renderItemRow(it) {
   });
   li.append(
     cb,
-    el('span', { class: 'name', textContent: it.name }),
+    el('span', { class: 'name', textContent: it.name },
+      ...(it.memo ? [el('span', { class: 'memo', textContent: it.memo })] : [])),   // メモは商品名の下
     ...(it.due ? [el('span', { class: 'due', textContent: formatDue(it.due) })] : []),   // 期限なしは空白
     el('button', { class: 'small', textContent: '編集', onclick: () => { editingItem = it.id; render(); } }),
     el('button', { class: 'small danger', textContent: '削除', onclick: () => removeItem(it.id) })
@@ -218,6 +229,7 @@ const modalInput = document.getElementById('modal-store-name');
 const modalMsg = document.getElementById('modal-msg');
 let pendingItemName = null;   // 場所未登録で追加しようとした商品名
 let pendingItemDue = '';      // その商品の購入期限
+let pendingItemMemo = '';     // その商品のメモ
 
 function openModal(withMessage) {
   modalMsg.hidden = !withMessage;
@@ -230,16 +242,19 @@ document.getElementById('item-form').addEventListener('submit', e => {
   e.preventDefault();
   const name = document.getElementById('item-name');
   const due = document.getElementById('item-due');
+  const memo = document.getElementById('item-memo');
   if (!name.value.trim()) return;
   if (state.stores.length === 0) {       // 購入場所が未登録 → モーダルで登録
     pendingItemName = name.value;
     pendingItemDue = due.value;
+    pendingItemMemo = memo.value;
     openModal(true);
     return;
   }
-  addItem(name.value, document.getElementById('item-store').value, due.value);
+  addItem(name.value, document.getElementById('item-store').value, due.value, memo.value);
   name.value = '';
   due.value = '';
+  memo.value = '';
   name.focus();
 });
 document.getElementById('open-modal').addEventListener('click', () => {
@@ -254,9 +269,10 @@ document.getElementById('modal-form').addEventListener('submit', e => {
   if (!id) return;
   document.getElementById('item-store').value = id;
   if (pendingItemName !== null) {        // 待たせていた商品をそのまま登録
-    addItem(pendingItemName, id, pendingItemDue);
+    addItem(pendingItemName, id, pendingItemDue, pendingItemMemo);
     document.getElementById('item-name').value = '';
     document.getElementById('item-due').value = '';
+    document.getElementById('item-memo').value = '';
     pendingItemName = null;
   }
   modal.close();

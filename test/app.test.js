@@ -159,3 +159,26 @@ test('読み込み: 型が違う行は捨て、期限は形式をそろえる（
   assert.deepEqual(app.state().items.map(i => [i.name, i.due]),
     [['昔', '2020-01-01'], ['時刻つき', '2027-01-01'], ['不正', '']]);
 });
+
+// ---------- メモ（任意） ----------
+test('メモ: 任意。前後の空白を除いて100文字まで。空なら持たない', () => {
+  const app = appWith();
+  app.fn.addItem('なし', 's1');
+  app.fn.addItem('空白', 's1', '', '   ');
+  app.fn.addItem('あり', 's1', '', '  低脂肪  ');
+  app.fn.addItem('長い', 's1', '', 'あ'.repeat(120));
+  assert.deepEqual(app.state().items.map(i => i.memo), [undefined, undefined, '低脂肪', 'あ'.repeat(100)]);
+});
+
+test('メモ: 編集で変更・削除できる', () => {
+  const app = appWith(item('牛乳', ''));
+  app.fn.updateItem('牛乳', '牛乳', 's1', '', '2本');
+  assert.equal(app.state().items[0].memo, '2本');
+  app.fn.updateItem('牛乳', '牛乳', 's1', '', '');
+  assert.equal('memo' in app.state().items[0], false);
+});
+
+test('メモ: 保存データから読み込み、文字列でない値は捨てる', () => {
+  const app = appWith({ ...item('a', ''), memo: 'メモ' }, { ...item('b', ''), memo: 5 });
+  assert.deepEqual(app.state().items.map(i => i.memo), ['メモ', undefined]);
+});

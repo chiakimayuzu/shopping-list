@@ -24,6 +24,8 @@ ul { list-style: none; margin: 0; padding: 0; }
 .item .edit-fields { flex: 1; display: flex; flex-wrap: wrap; gap: 6px; }
 .item .edit-fields input { flex: 2 1 120px; }
 .item .edit-fields input[type=date] { flex: 1 1 100%; }
+.item .edit-fields input[aria-label="メモ"] { flex: 1 1 100%; }
+.item .memo { display: block; font-size: .8rem; color: #6b6b6b; }
 #list h3 { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 #list h3 .due-head { font-size: .75rem; font-weight: normal; color: #000; margin-right: 6.7rem; }   /* 日付の列（編集・削除ボタンの左）の右端に揃える */
 .item .due { font-size: .8rem; color: #8a5a00; white-space: nowrap; }
