@@ -28,7 +28,10 @@ ul { list-style: none; margin: 0; padding: 0; }
 .item .memo { display: block; font-size: .8rem; color: #6b6b6b; }
 #list h3 { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 #list h3 .due-head { font-size: .75rem; font-weight: normal; color: #000; margin-right: 6.7rem; }   /* 日付の列（編集・削除ボタンの左）の右端に揃える */
-.item .due { font-size: .8rem; color: #8a5a00; white-space: nowrap; }
+.item .due { font-size: .8rem; color: #000; white-space: nowrap; }
+.item .due.overdue { color: #d32f2f; font-weight: bold; }
+.item .due.today { color: #d32f2f; }
+.item .due.soon { color: #e8710a; }
 .req { color: #d32f2f; margin-left: 2px; }
 .req-note { margin: 0 0 12px; font-size: .85rem; color: #6b6b6b; }
 .item .edit-fields select { flex: 1 1 100px; }

@@ -182,3 +182,13 @@ test('メモ: 保存データから読み込み、文字列でない値は捨て
   const app = appWith({ ...item('a', ''), memo: 'メモ' }, { ...item('b', ''), memo: 5 });
   assert.deepEqual(app.state().items.map(i => i.memo), ['メモ', undefined]);
 });
+
+// ---------- 期限の色分け ----------
+test('dueStatus: 過ぎた日・当日・1〜3日後・それより先を分ける（年またぎも含む）', () => {
+  const { dueStatus } = loadApp().fn;
+  const cases = {
+    '2026-12-01': 'overdue', [YESTERDAY]: 'overdue', [TODAY]: 'today',
+    [TOMORROW]: 'soon', '2027-01-01': 'soon', '2027-01-02': 'later',
+  };
+  for (const [due, expected] of Object.entries(cases)) assert.equal(dueStatus(due), expected, due);
+});

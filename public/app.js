@@ -76,6 +76,13 @@ function withMemo(it, memo) {
   else delete it.memo;
   return it;
 }
+// 期限の色分け。overdue=過ぎた / today=当日 / soon=1〜3日後 / later=それより先
+function dueStatus(due) {
+  const days = (Date.parse(due) - Date.parse(todayStr())) / 86400000;   // どちらも日付のみ（UTC 0時）なので整数になる
+  if (days < 0) return 'overdue';
+  if (days === 0) return 'today';
+  return days <= 3 ? 'soon' : 'later';
+}
 // 期限が早い順。期限なしは同じ購入場所の中で最後（登録順を維持）。
 function byDue(a, b) {
   if (a.due && b.due) return a.due < b.due ? -1 : a.due > b.due ? 1 : 0;
@@ -163,7 +170,7 @@ function renderItemRow(it) {
     cb,
     el('span', { class: 'name', textContent: it.name },
       ...(it.memo ? [el('span', { class: 'memo', textContent: it.memo })] : [])),   // メモは商品名の下
-    ...(it.due ? [el('span', { class: 'due', textContent: formatDue(it.due) })] : []),   // 期限なしは空白
+    ...(it.due ? [el('span', { class: 'due ' + dueStatus(it.due), textContent: (dueStatus(it.due) === 'overdue' ? '⚠️' : '') + formatDue(it.due) })] : []),   // 期限なしは空白
     el('button', { class: 'small', textContent: '編集', onclick: () => { editingItem = it.id; render(); } }),
     el('button', { class: 'small danger', textContent: '削除', onclick: () => removeItem(it.id) })
   );
